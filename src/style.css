@@ -1,0 +1,136 @@
+/* Pastel palette lifted from the reference illustration: sky blue, candy pink, fresh green, cream. */
+:root {
+  --ink: #4a4068;
+  --ink-dim: rgba(74, 64, 104, 0.7);
+  --ink-faint: rgba(74, 64, 104, 0.5);
+  --sky: #8ec5f0;
+  --candy: #f7a6c4;
+  --warm: #ffb46b;
+  --glass: rgba(255, 255, 255, 0.72);
+  --glass-edge: rgba(255, 255, 255, 0.95);
+  color-scheme: light;
+}
+* { box-sizing: border-box; }
+html, body {
+  margin: 0; height: 100%; overflow: hidden; background: #cfe6f7; color: var(--ink);
+  font: 500 16px/1.6 'Noto Sans SC', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased; touch-action: none; user-select: none; -webkit-user-select: none;
+}
+.hidden { display: none !important; }
+
+/* The camera picture: full screen, mirrored like a mirror, shown exactly as shot — no dimming, no blur, no
+   overlay. The cards carry their own contrast, so the picture does not need to be pushed back. */
+#cam {
+  position: fixed; inset: 0; width: 100%; height: 100%; object-fit: cover;
+  transform: scaleX(-1) scale(1.18); transform-origin: center;
+  opacity: 0; transition: opacity 0.6s ease; pointer-events: none;
+}
+#cam.on { opacity: 1; }
+#stage { position: fixed; inset: 0; display: block; }
+
+/* ---- HUD: four quiet figures across the top ---- */
+.hud {
+  position: fixed; top: 0; left: 0; right: 0; display: flex; justify-content: center; gap: 10px;
+  padding: max(14px, env(safe-area-inset-top)) 16px 0; pointer-events: none;
+}
+.stat {
+  display: flex; align-items: baseline; gap: 8px; padding: 9px 18px; border-radius: 999px;
+  background: var(--glass); border: 2px solid var(--glass-edge);
+  backdrop-filter: blur(14px) saturate(1.2); -webkit-backdrop-filter: blur(14px) saturate(1.2);
+  box-shadow: 0 6px 20px rgba(96, 120, 168, 0.16);
+}
+.stat .k, .grid .k { font-size: 12px; letter-spacing: 2px; color: var(--ink-dim); white-space: nowrap; }
+.stat .v { font-size: 20px; font-weight: 500; font-variant-numeric: tabular-nums; min-width: 1.4em; text-align: right; white-space: nowrap; }
+.stat .mult { margin-left: 4px; font-size: 15px; color: #f0709e; }
+#combo.hot { color: #f0709e; }
+#time.low { color: #f0709e; }
+
+.icon {
+  position: fixed; right: 16px; bottom: max(16px, env(safe-area-inset-bottom)); width: 44px; height: 44px; padding: 0;
+  display: grid; place-items: center; border-radius: 50%; cursor: pointer; color: var(--ink);
+  background: var(--glass); border: 1px solid var(--glass-edge);
+  backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+}
+.icon svg { width: 22px; height: 22px; }
+.icon:hover { filter: brightness(1.04); }
+
+/* ---- title and results: one frosted card, lots of air ---- */
+.card {
+  position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%);
+  width: min(460px, calc(100vw - 32px)); max-height: calc(100vh - 32px); overflow: auto;
+  padding: 40px 36px 30px; border-radius: 34px; text-align: center;
+  background: rgba(255, 255, 255, 0.8); border: 3px solid #fff;
+  backdrop-filter: blur(22px) saturate(1.25); -webkit-backdrop-filter: blur(22px) saturate(1.25);
+  box-shadow: 0 24px 70px rgba(96, 120, 168, 0.22);
+}
+/* the title: fat candy-pink letters with a white outline, as in the reference illustration */
+.card h1 {
+  margin: 0; font-size: 60px; font-weight: 700; letter-spacing: 8px; text-indent: 8px; line-height: 1.15;
+  color: var(--candy);
+  -webkit-text-stroke: 3px #fff; paint-order: stroke fill;
+  text-shadow: 0 4px 0 rgba(255, 255, 255, 0.9), 0 8px 18px rgba(240, 112, 158, 0.28);
+}
+.card .lead { margin: 12px 0 0; font-size: 18px; color: var(--ink-dim); }
+.card .small { margin: 16px 0 0; font-size: 13px; line-height: 1.75; color: var(--ink-faint); }
+.card .label { margin: 0; font-size: 13px; letter-spacing: 6px; text-indent: 6px; color: var(--ink-dim); }
+.card .big { margin: 4px 0 0; font-size: 92px; font-weight: 700; line-height: 1.05; color: var(--candy); -webkit-text-stroke: 3px #fff; paint-order: stroke fill; text-shadow: 0 4px 0 rgba(255, 255, 255, 0.9); font-variant-numeric: tabular-nums; }
+.err { margin: 12px 0 0; min-height: 1.6em; font-size: 14px; color: #e0705a; }
+
+.row { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin-top: 22px; }
+.row.alt { margin-top: 10px; }
+button {
+  font: 700 18px/1 inherit; font-family: inherit; padding: 16px 40px; border-radius: 999px; cursor: pointer;
+  border: 3px solid #fff; background: linear-gradient(180deg, #ffc0d8, #f7a6c4); color: #6b3350;
+  box-shadow: 0 8px 0 rgba(240, 150, 186, 0.55), 0 14px 28px rgba(240, 112, 158, 0.28); letter-spacing: 3px;
+}
+button:hover { filter: brightness(1.05); transform: translateY(-1px); }
+button:active { transform: translateY(3px); box-shadow: 0 4px 0 rgba(240, 150, 186, 0.55), 0 8px 18px rgba(240, 112, 158, 0.25); }
+button:disabled { opacity: 0.6; cursor: default; }
+button.ghost { background: rgba(255, 255, 255, 0.85); color: #6a5a8a; box-shadow: 0 5px 0 rgba(160, 180, 210, 0.45), 0 10px 20px rgba(96, 120, 168, 0.18); font-size: 15px; padding: 12px 26px; }
+button.ghost:active { box-shadow: 0 2px 0 rgba(160, 180, 210, 0.45); }
+button:focus-visible { outline: 3px solid var(--sky); outline-offset: 3px; }
+
+.grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 24px; }
+.grid > div {
+  display: flex; flex-direction: column; gap: 4px; padding: 14px 8px; border-radius: 22px;
+  background: rgba(255, 255, 255, 0.75); border: 2px solid #fff;
+}
+.grid .v { font-size: 22px; font-weight: 500; font-variant-numeric: tabular-nums; }
+#r-top { font-size: 16px; line-height: 1.5; white-space: nowrap; }
+
+/* the how-to drawing: a fingertip sweeps through a card, again and again. The trail is always there, so the
+   drawing reads at a glance even mid-animation; only the fingertip travels. */
+.howto { width: 220px; height: 96px; margin: 20px auto 0; display: block; overflow: visible; }
+.how-card rect { fill: #cde7fa; stroke: #fff; stroke-width: 2.5; }
+.how-card text { font: 700 17px 'Noto Sans SC', 'PingFang SC', sans-serif; fill: #2f4a66; }
+.how-trail { fill: none; stroke: #f7a6c4; stroke-width: 6; stroke-linecap: round; opacity: 0.9; }
+.how-tip { fill: #f7a6c4; stroke: #fff; stroke-width: 3; animation: tip 2s ease-in-out infinite; }
+@keyframes tip {
+  0% { transform: translate(20px, 82px); opacity: 0; }
+  12% { opacity: 1; }
+  55% { transform: translate(200px, 14px); opacity: 1; }
+  75%, 100% { transform: translate(200px, 14px); opacity: 0; }
+}
+
+@media (max-width: 520px) {
+  .card { padding: 32px 22px 24px; border-radius: 24px; }
+  .card h1 { font-size: 42px; letter-spacing: 4px; text-indent: 4px; }
+  .card .big { font-size: 68px; }
+  .stat { padding: 7px 11px; gap: 6px; }
+  .stat .k { font-size: 11px; letter-spacing: 1px; }
+  .stat .v { font-size: 17px; min-width: 0; }
+  .stat .mult { display: none; }
+  .hud { gap: 6px; padding-left: 10px; padding-right: 10px; }
+  .grid .v { font-size: 19px; }
+}
+@media (max-height: 560px) {
+  .card { padding: 24px 28px 20px; }
+  .card h1 { font-size: 36px; }
+  .howto { height: 64px; margin-top: 8px; }
+  .card .big { font-size: 56px; }
+  .grid { margin-top: 14px; }
+  .row { margin-top: 14px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .how-trail, .how-tip { animation: none; stroke-dashoffset: 0; opacity: 1; }
+}

@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <title>切烦恼</title>
+    <meta name="description" content="对着摄像头挥手，把一个个烦恼切开。一分钟的情绪小玩具。" />
+    <meta name="theme-color" content="#e9e4ee" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='4' y='10' width='24' height='12' rx='6' fill='%23dfe6f1'/%3E%3Cpath d='M6 22 L26 8' stroke='%23ffb46b' stroke-width='2.5' stroke-linecap='round'/%3E%3C/svg%3E" />
+  </head>
+  <body>
+    <video id="cam" playsinline muted></video>
+    <canvas id="stage"></canvas>
+
+    <div id="hud" class="hud hidden">
+      <div class="stat"><span class="k">得分</span><span id="score" class="v">0</span></div>
+      <div class="stat"><span class="k">已切</span><span id="cut" class="v">0</span></div>
+      <div class="stat"><span class="k">连击</span><span class="v"><span id="combo">0</span><span id="mult" class="mult"></span></span></div>
+      <div class="stat"><span class="k">剩余</span><span id="time" class="v">60</span></div>
+    </div>
+
+    <button id="mute" class="icon hidden" aria-label="静音" title="静音 (M)">
+      <svg id="i-sound" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5H4z" />
+        <path d="M15.5 9a4.2 4.2 0 0 1 0 6" />
+        <path d="M18 6.5a7.8 7.8 0 0 1 0 11" />
+      </svg>
+      <svg id="i-muted" class="hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5H4z" />
+        <path d="M16 9.5l5 5" />
+        <path d="M21 9.5l-5 5" />
+      </svg>
+    </button>
+
+    <section id="title" class="card hidden">
+      <h1>切烦恼</h1>
+      <p class="lead">挥手，把烦恼一个个切掉</p>
+      <svg class="howto" viewBox="0 0 220 96" aria-hidden="true">
+        <!-- a fingertip sweeping through a card: the trail passes behind the card so the word stays readable -->
+        <path class="how-trail" d="M20 82 C 66 78, 118 52, 200 14" />
+        <g class="how-card">
+          <rect x="66" y="28" width="88" height="36" rx="16" />
+          <text x="110" y="47" text-anchor="middle" dominant-baseline="middle">失眠</text>
+        </g>
+        <circle class="how-tip" r="5.5" />
+      </svg>
+      <div class="row">
+        <button id="b-cam">挥手开始</button>
+      </div>
+      <div class="row alt">
+        <button id="b-touch" class="ghost">不用摄像头，用手指玩</button>
+      </div>
+      <p id="err" class="err"></p>
+      <p class="small">摄像头挥手需要 https 或 localhost；画面只在本机处理，不会上传。<br />手机上也可以用手指滑动来切。空格开始，M 静音。</p>
+    </section>
+
+    <section id="results" class="card hidden">
+      <p class="label">今天</p>
+      <p id="r-cut" class="big">0</p>
+      <p id="r-line" class="lead"></p>
+      <div class="grid">
+        <div><span class="k">总分</span><span id="r-score" class="v">0</span></div>
+        <div><span class="k">最高连击</span><span id="r-combo" class="v">0</span></div>
+        <div><span class="k">切得最多</span><span id="r-top" class="v">—</span></div>
+      </div>
+      <div class="row">
+        <button id="b-again">再来一局</button>
+      </div>
+      <p id="r-best" class="small"></p>
+    </section>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

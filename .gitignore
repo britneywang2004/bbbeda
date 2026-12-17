@@ -1,0 +1,12 @@
+node_modules/
+dist/
+public/wasm/
+public/models/
+captures/
+*.log
+.DS_Store
+
+# 环境变量与本地密钥，绝不提交
+.env
+.env.*
+!.env.example
